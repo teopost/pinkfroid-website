@@ -1,0 +1,18 @@
+# MODELLO: copiate questa cartella dentro una scaletta e rinominatela "NN Titolo - Artista".
+# Togliete il # davanti alle righe che volete usare. Tutte le opzioni sono spiegate in Progetti\LEGGIMI.txt
+
+bpm:
+sfondi: tutti
+# cambio_sfondo: 40
+# ordine_sfondi: in ordine
+# dissolvenza: 5
+# velocita: 1
+# colore: nessuno
+immagini: pubblicita, telefilm
+# coreografie: tutte
+# titolo_a_schermo: si
+# scritte: CANTATE CON NOI! | MANI IN ALTO!
+# scritte_ogni: 30
+# logo: si
+# logo_ogni: 50
+# note:

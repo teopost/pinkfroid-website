@@ -1,0 +1,5 @@
+# SCENA 3 - TV ANNI 80: i telefilm dentro i televisori
+sfondi: synthwave, wireframe, plasma
+dissolvenza: 5
+immagini: telefilm
+coreografie: videowall, televisori

@@ -1,0 +1,7 @@
+# SCENA 2 - NEON ANNI 80: synth-pop, griglie, wireframe e laser
+sfondi: wireframe, synthwave, laser, tunnel di quadrati
+cambio_sfondo: 40
+dissolvenza: 5
+# solo sfondi, niente locandine (per rimetterle: immagini: pubblicita)
+immagini: nessuna
+# coreografie: fluttuanti, tunnel, nastro, protagonista

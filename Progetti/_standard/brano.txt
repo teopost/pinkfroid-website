@@ -1,0 +1,14 @@
+# IMPOSTAZIONI STANDARD: valgono per ogni brano.
+# Il brano.txt di un brano può cambiarne qualcuna; le altre restano queste.
+# Se un brano dell'elenco in scaletta.txt non ha una sua cartella, usa solo queste.
+# Le immagini messe in questa cartella si usano con  immagini: brano  quando il brano non ne ha di sue.
+
+sfondi: tutti
+cambio_sfondo: 40
+immagini: pubblicita, telefilm
+coreografie: tutte
+titolo_a_schermo: si
+logo: si
+logo_ogni: 50
+# colore: nessuno
+# scritte: CANTATE CON NOI! | MANI IN ALTO!

@@ -1,0 +1,49 @@
+# PALATOMBOLONE 2026 - versione 2, organizzata per SCENE
+# Le scene sono nella cartella _scene: ognuna ha un file scena.txt con le stesse
+# impostazioni di brano.txt. Una riga "scena: Nome" vale per tutti i brani che seguono.
+# Un brano può avere comunque una sua cartella per cambiare qualcosa (vedi "Blue").
+
+nome: Palatombolone 2026 v2
+fine: grazie e buona serata!
+
+brani:
+scena: Intro
+Tuca Tuca - Raffaella Carrà
+scena: Neon anni 80
+Sweet Dreams - Eurythmics
+scena: TV anni 80
+Take on Me - a-ha (188 bpm)
+PAUSA
+
+scena: Disco
+Everybody - Backstreet Boys (115 bpm)
+scena: Neon anni 80
+Call Me - Blondie (142 bpm)
+PAUSA
+
+scena: TV anni 80
+Video Killed the Radio Star - The Buggles (131 bpm)
+scena: Neon anni 80
+Smalltown Boy - Bronski Beat (135 bpm)
+PAUSA
+
+Maniac - Michael Sembello (159 bpm)
+Enola Gay - OMD (143 bpm)
+PAUSA
+
+scena: Disco
+Gimme! Gimme! Gimme! - ABBA (120 bpm)
+You Spin Me Round - Dead or Alive (137 bpm)
+PAUSA
+
+scena: Neon anni 80
+Just Can't Get Enough - Depeche Mode
+scena: Rave anni 90
+Blue (Da Ba Dee) - Eiffel 65
+PAUSA
+
+Face to Face - Twins (130 bpm)
+Freed from Desire - Gala (130 bpm)
+PAUSA
+
+Horny - Mousse T.

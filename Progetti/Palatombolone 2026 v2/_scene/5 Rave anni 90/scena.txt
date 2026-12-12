@@ -1,0 +1,6 @@
+# SCENA 5 - RAVE ANNI 90: frattali, mandala, acido e tunnel 3D
+sfondi: julia, mandala, acido liquido, tunnel 3d
+cambio_sfondo: 30
+dissolvenza: 3
+immagini: pubblicita
+coreografie: tunnel, pioggia, protagonista

@@ -1,0 +1,6 @@
+# Call Me - Blondie
+bpm: 142
+sfondi: laser, synthwave, tunnel a scacchi
+immagini: pubblicita
+colore: 
+# scritte: CANTATE CON NOI! | MANI IN ALTO!

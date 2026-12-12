@@ -1,0 +1,8 @@
+# SCENA 1 - INTRO: apertura dello show, TV italiana d'epoca
+sfondi: plasma, spirale, caleidoscopio
+dissolvenza: 8
+immagini: pubblicita
+coreografie: fluttuanti, protagonista
+titolo_a_schermo: no
+logo: si
+logo_ogni: 30

@@ -1,0 +1,4 @@
+# SOLO SHADER: niente locandine, gli sfondi scorrono uno dopo l'altro e ogni tanto compare il logo.
+# Il logo iniziale e' la schermata prima di partire; dopo l'ultimo sfondo si riparte dal primo.
+nome: Solo shader
+fine: nessuno

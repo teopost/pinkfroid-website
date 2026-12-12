@@ -1,0 +1,5 @@
+Selezione di pubblicità anni 80 e 90 (copie: gli originali sono nelle cartelle pubblicita-anni-80-90 e pubblicita-pinterest).
+
+radiocorriere-*.jpg  -> datate con certezza (numeri del Radiocorriere 1982, 1986, 1989, 1993), bianco e nero
+pinterest-*.jpg      -> a colori; epoca stimata da indizi visibili (date, prezzi, personaggi, prodotti, grafica).
+                        Escluse le pubblicità chiaramente anni 50-70, le illustrazioni moderne in stile vintage e i doppioni.

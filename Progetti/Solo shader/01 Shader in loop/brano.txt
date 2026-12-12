@@ -1,0 +1,10 @@
+# Tutti gli sfondi in fila, poi si ricomincia dal primo
+sfondi: plasma, synthwave, tunnel a scacchi, caleidoscopio, spirale, wireframe, laser, tunnel di quadrati, julia, mandala, acido liquido, tunnel 3d
+ordine_sfondi: in ordine
+# secondi per ogni sfondo e durata della dissolvenza tra uno e l'altro
+cambio_sfondo: 30
+dissolvenza: 5
+immagini: nessuna
+titolo_a_schermo: no
+logo: si
+logo_ogni: 50

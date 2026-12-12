@@ -1,0 +1,6 @@
+# SCENA 4 - DISCO: caleidoscopi e spirali, pubblicità e telefilm insieme
+sfondi: caleidoscopio, spirale, mandala, tunnel a scacchi
+cambio_sfondo: 30
+dissolvenza: 4
+immagini: pubblicita, telefilm
+# scritte: TUTTI IN PISTA! | MANI IN ALTO!
