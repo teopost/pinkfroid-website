@@ -6,3 +6,6 @@ desktop.ini
 public/
 public.tmp-*/
 public.old-*/
+
+# tutti i progetti compilati, uno per cartella (copia per la chiavetta)
+visuals/

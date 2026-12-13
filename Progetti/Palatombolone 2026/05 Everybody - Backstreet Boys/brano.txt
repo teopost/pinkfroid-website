@@ -1,6 +1,0 @@
-# Everybody - Backstreet Boys
-bpm: 115
-sfondi: julia, mandala, acido liquido
-immagini: pubblicita, telefilm
-colore: 
-# scritte: CANTATE CON NOI! | MANI IN ALTO!

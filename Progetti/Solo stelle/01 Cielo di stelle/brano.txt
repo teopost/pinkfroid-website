@@ -1,0 +1,8 @@
+# Cielo notturno con stelline che luccicano (sfondo 24), sempre lo stesso
+sfondi: stelle
+immagini: nessuna
+titolo_a_schermo: no
+# il logo resta sempre in primo piano
+logo: fisso
+# il logo compare 5 secondi dopo la partenza: prima solo il cielo stellato
+logo_dopo: 5

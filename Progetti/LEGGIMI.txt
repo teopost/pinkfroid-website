@@ -4,7 +4,7 @@ COME CONFIGURARE LE VISUAL PER SCALETTA
 STRUTTURA
 ---------
 Progetti/
-   Palatombolone 2026/              <- una cartella per ogni scaletta (serata)
+   Festa di paese 2027/             <- una cartella per ogni scaletta (serata)
       scaletta.txt                  <- nome della serata e testo finale
       01 Tuca Tuca - Raffaella Carrà/
          brano.txt                  <- cosa deve succedere durante il brano
@@ -26,7 +26,7 @@ Le immagini messe in _standard si usano con  immagini: brano  per i brani che no
 
 DUE MODI DI SCRIVERE UNA SCALETTA
 ---------------------------------
-1) CON LE CARTELLE (come Palatombolone 2026): una sottocartella per ogni brano e pausa,
+1) CON LE CARTELLE (come Show continuo): una sottocartella per ogni brano e pausa,
    in ordine di numero.
 
 2) CON UN ELENCO in scaletta.txt (più comodo per le serate nuove): dopo la riga "brani:"
@@ -60,9 +60,9 @@ SCENE (il modo più comodo)
 --------------------------
 Invece di configurare ogni brano, si preparano poche SCENE (es. Intro, Neon anni 80,
 TV anni 80, Disco, Rave anni 90) e nell'elenco si dice quale scena usare.
-Esempio completo: Progetti/Palatombolone 2026 v2
+Esempio:
 
-   Palatombolone 2026 v2/
+   Festa di paese 2027/
       scaletta.txt
       _scene/
          1 Intro/scena.txt
@@ -88,11 +88,15 @@ DOPO OGNI MODIFICA
 ------------------
 Si compila il sito del progetto da pubblicare (uno alla volta), dalla cartella principale:
 
-   ./genera-sito.sh "Palatombolone 2026 v2"
+   ./genera-sito.sh "Solo shader"
 
 Il sito completo finisce nella cartella  public  : la home è public/index.html, le immagini
 sono copiate accanto. È quella la cartella da pubblicare (o da copiare su chiavetta).
 Senza nome di progetto il comando elenca i progetti disponibili.
+
+Per compilare TUTTI i progetti in un colpo solo, ognuno nella sua cartella dentro  visuals :
+
+   ./genera-sito.sh --tutti
 Se in un brano.txt c'è un errore di scrittura, la schermata iniziale lo segnala in rosso.
 Il contenuto di public viene riscritto a ogni compilazione: non va modificato a mano.
 
@@ -115,7 +119,7 @@ bpm: 120                              velocità delle visual adattata al tempo d
 velocita: 1.2                         oppure velocità a mano (1 = normale, 0.5 = metà, 2 = doppia)
 
 sfondi: plasma, spirale, caleidoscopio
-        gli sfondi che si alternano durante il brano (nomi anche parziali, oppure numeri 1-23):
+        gli sfondi che si alternano durante il brano (nomi anche parziali, oppure numeri 1-24):
           1 plasma            5 spirale           9 julia (frattale)
           2 synthwave         6 wireframe        10 mandala
           3 tunnel a scacchi  7 laser            11 acido liquido
@@ -123,9 +127,11 @@ sfondi: plasma, spirale, caleidoscopio
          13 fosforo          15 moire            17 olio iridescente
          14 lampada lava     16 esagoni          18 nebulosa
          19 mandelbrot       21 apollonio        23 giroide
-         20 frattale di kali 22 truchet
+         20 frattale di kali 22 truchet          24 cielo di stelle (tranquillo)
         ("frattale" da solo = Julia e Kali)
         "tunnel" da solo = tutti e tre i tunnel.  "tutti" = tutti (è il valore normale)
+        "stelle" = 24, cielo notturno con stelline che luccicano: è uno sfondo calmo, da logo,
+        e con "tutti" NON esce: va scritto a mano. Esempio: Progetti/Solo stelle
 cambio_sfondo: 40                     ogni quanti secondi cambia sfondo
 ordine_sfondi: in ordine              gli sfondi scorrono nell'ordine scritto in "sfondi:" e poi
                                       ricominciano dal primo (normale = casuale)
@@ -156,6 +162,9 @@ scritte_ogni: 30                      ogni quanti secondi compare una scritta
 
 logo: si                              il logo Pink Froid compare ogni tanto durante il brano (si/no)
 logo_ogni: 50                         ogni quanti secondi
+logo_dopo: 5                          secondi di attesa prima che compaia il logo: con "logo: fisso" quando
+                                      si accende, con "logo: si" la prima apparizione (normale: subito il
+                                      fisso, dopo 20 s quello automatico). Esempio: Progetti/Solo stelle
 logo_animazione: varia                ogni volta il logo entra ed esce in un modo diverso (spirale, caduta,
                                       moneta, accensione/spegnimento TV, ...). Normale: spirale
                                       (entra a spirale ed esplode). Esempio: Progetti/Solo shader logo variato
@@ -173,7 +182,7 @@ testo: torniamo subito!               scritta sotto il logo durante la pausa (fa
 
 SCALETTA.TXT
 ------------
-nome: Palatombolone 2026              nome mostrato nella schermata iniziale
+nome: Festa di paese 2027             nome mostrato nella schermata iniziale
 fine: grazie e buona serata!          scritta sotto il logo dopo l'ultimo brano
                                       "nessuno" = niente schermata finale: dopo l'ultimo brano si riparte dal primo
 

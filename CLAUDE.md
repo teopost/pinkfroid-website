@@ -13,10 +13,11 @@ Su questo PC Git Bash non ha `jq`: eseguire lo script da **WSL** (lì c'è).
 ```bash
 wsl bash -c 'cd /mnt/c/work/pinkfroid-website && ./genera-sito.sh'                        # elenca i progetti
 wsl bash -c 'cd /mnt/c/work/pinkfroid-website && ./genera-sito.sh "Solo shader"'          # compila in public/
-wsl bash -c 'cd /mnt/c/work/pinkfroid-website && ./genera-sito.sh -o /percorso "Nerd"'    # compila altrove
+wsl bash -c 'cd /mnt/c/work/pinkfroid-website && ./genera-sito.sh -o /percorso "Logo fisso"'  # compila altrove
+wsl bash -c 'cd /mnt/c/work/pinkfroid-website && ./genera-sito.sh --tutti'                # tutti, in visuals/<progetto>
 ```
 
-- Si compila **un progetto alla volta**; nome della cartella o slug (`palatombolone-2026-v2`). `--pull` fa prima `git pull --ff-only`.
+- Si compila **un progetto alla volta**; nome della cartella o slug (`solo-shader-logo-variato`). `--pull` fa prima `git pull --ff-only`.
 - Lo script scrive in `<uscita>.tmp-PID` e poi sostituisce l'uscita in un colpo solo. Rifiuta di sovrascrivere una
   cartella che non contiene `<meta name="generato-da">`.
 - Per provare: aprire `public/index.html` (da `file://`) in Chrome, premere un tasto per partire e **H** per l'aiuto.
@@ -80,25 +81,22 @@ e va provato prima della serata.
 <unità rimovibile, oggi D:>\Pink Froid Visuals\
   LEGGIMI.txt                         per chi la usa: elenco progetti, tasti utili (UTF-8, CRLF)
   <Progetto>\                         un sito completo per OGNI progetto (index.html, Immagini\, Progetti\)
-  sorgenti-pinkfroid-website.tar.gz   sorgenti per rigenerare i siti su Linux
 ```
 
 Sulla chiavetta ci sono anche file personali: **non toccare niente fuori da `Pink Froid Visuals`**.
 
 Procedura:
-1. **Committare prima**, così siti e archivio corrispondono a un commit preciso.
+1. **Committare prima**, così i siti corrispondono a un commit preciso.
 2. Trovare la chiavetta: `Get-Volume` → unità `Removable` che contiene `Pink Froid Visuals`. Se non c'è, chiedere.
-3. Generare **tutti** i progetti (elenco da `./genera-sito.sh` senza argomenti, così entrano anche i nuovi) in una
-   cartella temporanea, non in `public/`, con `-o "<tmp>/<progetto>"`. Ogni progetto deve chiudersi con `Fatto: ...`.
-4. Copiare con `robocopy "<tmp>\<p>" "<chiavetta>\Pink Froid Visuals\<p>" /MIR`, **una cartella progetto alla volta**:
+3. Generare **tutti** i progetti con `./genera-sito.sh --tutti` (in `visuals/<progetto>`, ignorata da git; toglie
+   anche i siti dei progetti eliminati). Ogni progetto deve chiudersi con `Fatto: ...`.
+4. Copiare con `robocopy "visuals\<p>" "<chiavetta>\Pink Froid Visuals\<p>" /MIR`, **una cartella progetto alla volta**:
    mai `/MIR` su `Pink Froid Visuals` o sulla radice. Codici robocopy 0-7 = successo (1 = file copiati).
    Per un progetto eliminato dal repo, chiedere prima di cancellarne la cartella.
-5. Archivio sorgenti: contiene `compose.yaml`, `nginx.conf` e `.env` (solo `LAN_IP`), che vengono dal server di
-   pinkfroid.it e **non sono nel repo**, quindi vanno conservati. Estrarre il vecchio archivio in una cartella
-   temporanea, sovrascriverci `git archive --format=tar HEAD`, ricomprimere con `tar czf … -C <dir> .` e copiare.
+5. Niente sorgenti sulla chiavetta (niente archivio `.tar.gz`): servono solo i siti generati.
 6. `LEGGIMI.txt` della chiavetta: aggiornare la data in prima riga e l'elenco dei progetti, con una riga per i nuovi.
    Show continuo è il progetto pubblicato su pinkfroid.it.
-7. Verificare che gli md5 dei file di ogni progetto sulla chiavetta coincidano con quelli generati, archivio compreso.
+7. Verificare che gli md5 dei file di ogni progetto sulla chiavetta coincidano con quelli generati.
 8. Riferire i progetti aggiornati o aggiunti e il commit. Il sito online pinkfroid.it **non** si aggiorna da qui.
 
 Da ricordare per la live: Chrome o Edge (WebGL2). **M** attiva il microfono: premerlo nella schermata iniziale,

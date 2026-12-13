@@ -11,7 +11,7 @@ Il progetto è un piccolo **generatore di siti statici**: dalle sorgenti si comp
 
 ```bash
 ./genera-sito.sh                            # elenca i progetti disponibili
-./genera-sito.sh "Palatombolone 2026 v2"    # compila il progetto in public/
+./genera-sito.sh "Solo shader"              # compila il progetto in public/
 ```
 
 Il risultato è in `public/`, che è la radice del sito:
@@ -23,10 +23,12 @@ public/
   Progetti/...      solo le immagini di brani e scene (niente .txt né altri file)
 ```
 
-Va bene anche il nome del progetto con i trattini (`palatombolone-2026-v2`). Altre opzioni:
+Va bene anche il nome del progetto con i trattini (`solo-shader`). Altre opzioni:
 
 - `-o <cartella>` compila in un'altra cartella invece di `public/`;
-- `--pull` prima di compilare aggiorna il repository (`git pull --ff-only`).
+- `--pull` prima di compilare aggiorna il repository (`git pull --ff-only`);
+- `--tutti` compila **tutti** i progetti, ognuno in `visuals/<progetto>` (con `-o` in un'altra cartella base);
+  toglie le cartelle dei progetti eliminati. `visuals/` non sta nel repository.
 
 `public/` viene sostituita tutta in una volta a fine compilazione (mai a metà) e non sta nel repository.
 Serve `jq` (`apt install jq`); su Windows si usa da WSL.

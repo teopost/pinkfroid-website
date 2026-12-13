@@ -8,10 +8,14 @@
 #   public/Progetti/...              solo le immagini di brani, scene, _standard e _libreria (niente .txt, .pdf)
 #
 # Uso:
-#   ./genera-sito.sh "Palatombolone 2026 v2"      (va bene anche Palatombolone-2026-v2)
+#   ./genera-sito.sh "Solo shader logo variato"   (va bene anche solo-shader-logo-variato)
 #   ./genera-sito.sh -o /percorso/uscita "Solo shader"
 #   ./genera-sito.sh --pull "Solo shader"         prima scarica gli aggiornamenti del repo (git pull --ff-only)
 #   ./genera-sito.sh                              elenca i progetti disponibili
+#   ./genera-sito.sh --tutti                      compila TUTTI i progetti, ognuno in visuals/<progetto>
+#   ./genera-sito.sh --tutti -o /percorso         ... ognuno in /percorso/<progetto>
+#
+# Con --tutti le cartelle di progetti che non esistono più vengono tolte (solo se generate da questo script).
 #
 # La cartella di uscita viene sostituita in un colpo solo a fine generazione: il sito in linea non resta mai a metà.
 # Richiede bash 4+, jq, coreutils, find.
@@ -29,6 +33,7 @@ die(){ echo "ERRORE: $*" >&2; exit 1; }
 
 uso(){
   echo "Uso: $0 [-o cartella-uscita] [--pull] \"<progetto>\""
+  echo "     $0 --tutti [-o cartella-base] [--pull]     (tutti i progetti, normale: visuals/<progetto>)"
   echo "Progetti disponibili:"
   elenca_dir "$BASE" | sed 's/^/  /'
 }
@@ -92,11 +97,12 @@ copia_img_brani(){
 }
 
 # ---- argomenti ----
-OUT="$ROOT/public"; PULL=0; PROGETTO=''
+OUT=''; PULL=0; PROGETTO=''; TUTTI=0
 while (($#)); do
   case $1 in
     -o|--uscita) [[ $# -ge 2 ]] || die "-o vuole una cartella"; OUT=$2; shift 2 ;;
     --pull) PULL=1; shift ;;
+    -a|--tutti) TUTTI=1; shift ;;
     -h|--help) uso; exit 0 ;;
     -*) die "opzione sconosciuta: $1" ;;
     *) [[ -z $PROGETTO ]] || die "un progetto alla volta"; PROGETTO=$1; shift ;;
@@ -110,7 +116,28 @@ if ((PULL)); then
   git -C "$ROOT" pull --ff-only
 fi
 
+# ---- tutti i progetti: ognuno nella sua cartella sotto la cartella base ----
+if ((TUTTI)); then
+  [[ -z $PROGETTO ]] || die "con --tutti non si indica un progetto"
+  BASEOUT=$(realpath -m -- "${OUT:-$ROOT/visuals}")
+  case $BASEOUT in "$ROOT"|"$ROOT/Progetti"*|"$ROOT/Immagini"*|"$ROOT/_motore"*|"$ROOT/public"*|/) die "cartella base non valida: $BASEOUT" ;; esac
+  mkdir -p -- "$BASEOUT"
+  mapfile -t PROGETTI < <(elenca_dir "$BASE")
+  ((${#PROGETTI[@]})) || die "nessun progetto in $BASE"
+  for p in "${PROGETTI[@]}"; do "$ROOT/genera-sito.sh" -o "$BASEOUT/$p" "$p"; done
+  # toglie i siti di progetti eliminati (solo cartelle che contengono un sito generato da qui)
+  while IFS= read -r d; do
+    printf '%s\n' "${PROGETTI[@]}" | grep -Fxq -- "$d" && continue
+    if [[ -f $BASEOUT/$d/index.html ]] && grep -q 'name="generato-da"' "$BASEOUT/$d/index.html"; then
+      rm -rf -- "${BASEOUT:?}/$d"; echo "Tolto: $d (progetto non più presente)"
+    fi
+  done < <(find "$BASEOUT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
+  echo "Tutti i progetti (${#PROGETTI[@]}) sono in $BASEOUT"
+  exit 0
+fi
+
 if [[ -z $PROGETTO ]]; then uso; exit 1; fi
+OUT=${OUT:-$ROOT/public}
 
 # il progetto si può indicare col nome della cartella o con quello del file (spazi -> trattini)
 slug(){ local s; s=$(sed -E 's/[[:space:]]+/-/g; s/[\\/:*?"<>|]//g' <<<"$1"); printf '%s' "${s,,}"; }

@@ -1,7 +1,0 @@
-# SCENA 1 - INTRO: sfondo Plasma, dopo 5 secondi arrivano le foto di Raffaella Carrà
-# (le foto sono in questa cartella: da dove vengono e con che licenza sta scritto in CREDITI.txt)
-sfondi: plasma
-immagini: brano
-immagini_dopo: 5
-coreografie: fluttuanti, protagonista
-titolo_a_schermo: no

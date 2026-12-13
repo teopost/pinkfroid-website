@@ -59,7 +59,8 @@
     transform:translate(-50%,-50%) perspective(1400px) rotateY(-7deg)}
   /* ---- logo della band ---- */
   #logo{position:fixed;inset:0;pointer-events:none}
-  #logo img{position:absolute;left:50%;top:50%;height:74vh;max-width:90vw;object-fit:contain;opacity:0;will-change:transform,opacity}
+  /* il logo nelle scene è grande come quello della schermata iniziale (#intro img: 80vh) */
+  #logo img{position:absolute;left:50%;top:50%;height:80vh;max-width:90vw;object-fit:contain;opacity:0;will-change:transform,opacity}
   #logo canvas.bagliore{position:absolute;left:50%;top:50%;opacity:0;will-change:transform,opacity}
   #logo img.main{filter:drop-shadow(0 0 1.2vh #fff) drop-shadow(0 0 4vh #ff2fd0) drop-shadow(0 0 9vh #00f0ff)}
   #logo img.echo1{filter:hue-rotate(140deg) saturate(3);mix-blend-mode:screen}
@@ -68,7 +69,7 @@
   #logoFisso{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
     opacity:0;transition:opacity 2s ease-in-out}
   #logoFisso.on{opacity:1}
-  #logoFisso img{height:62vh;max-width:84vw;object-fit:contain;animation:respiro 4.5s ease-in-out infinite}
+  #logoFisso img{height:80vh;max-width:90vw;object-fit:contain;animation:respiro 4.5s ease-in-out infinite}
   #scan{position:fixed;inset:0;pointer-events:none;
     background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px)}
   /* ---- schermata iniziale ---- */
@@ -152,7 +153,7 @@
   <b>→</b> / <b>PAG GIÙ</b> / <b>INVIO</b> brano successivo (o pausa) &nbsp; <b>←</b> / <b>PAG SU</b> indietro &nbsp; <b>HOME</b> primo brano<br>
   <b>B</b> / <b>.</b> schermo nero &nbsp; <b>N</b> titoli dei brani on/off<br>
   <b>F</b> / doppio clic &nbsp;schermo intero<br>
-  <b>SPAZIO</b> sfondo successivo &nbsp; <b>1-9 0 ' ì</b> sfondi 1-12 (23 in tutto: gli altri con SPAZIO; cambiano solo lo sfondo, non il brano)<br>
+  <b>SPAZIO</b> sfondo successivo &nbsp; <b>1-9 0 ' ì</b> sfondi 1-12 (24 in tutto: gli altri con SPAZIO; cambiano solo lo sfondo, non il brano)<br>
   <b>A</b> cambio sfondo automatico (on/off) &nbsp; <b>↑ ↓</b> velocità<br>
   <b>M</b> microfono: le visual pulsano a tempo con la band (premilo nella schermata iniziale, prima dello schermo intero:<br>
   &nbsp;&nbsp;&nbsp;il browser chiede il permesso una volta sola e non esce dallo schermo intero durante lo show)<br>
@@ -585,6 +586,71 @@ vec3 giroide(vec2 uv,float t){
   return pow(col, vec3(1.7))*1.3*(1.+uBeat*.5);
 }
 
+/* 24 — Cielo di stelle: notte calma, stelline che luccicano (sfondo tranquillo per il logo in primo piano).
+   Tre strati: polvere di stelle minuta, stelle medie, poche stelle brillanti con i raggi a croce.
+   Ogni stella ha luminosità, colore e ritmo del luccichio suoi. Non entra nella rotazione casuale. */
+float stelleStrato(vec2 p, float celle, float dens, float t, float px, float raggi, out vec3 tinta){
+  vec2 g = p*celle, id = floor(g), f = fract(g) - .5;
+  tinta = vec3(1.);
+  if(hash(id) > dens) return 0.;                                   // non tutte le celle hanno una stella
+  vec2 pos = (vec2(hash(id+3.17), hash(id+7.73)) - .5)*.9;          // posizione nella cella (quasi tutta: niente griglia)
+  vec2 d = (f - pos)/celle/px;                                      // distanza dalla stella, in pixel
+  float lum = .15 + .85*pow(hash(id+1.31), 3.);                     // molte deboli, poche luminose
+  float vel = 1.2 + 3.5*hash(id+5.21), fase = TAU*hash(id+9.43);
+  float tw = .5 + .5*sin(t*vel + fase);
+  tw = .2 + .8*tw*tw*tw;                                            // luccichio: brevi lampi, poi si attenua
+  float h = hash(id+11.9);
+  tinta = h < .2 ? vec3(.7,.8,1.) : h > .85 ? vec3(1.,.82,.6) : vec3(1.);   // qualche stella azzurra o dorata
+  float r2 = dot(d,d);
+  float v = exp(-r2*.55)*1.4 + exp(-r2*.05)*.12;                    // nucleo + alone
+  if(raggi > 0.){
+    vec2 a = abs(d);
+    v += raggi*(exp(-a.y*1.3)*exp(-a.x*.11) + exp(-a.x*1.3)*exp(-a.y*.11))*tw;   // raggi a croce
+  }
+  return v*lum*tw;
+}
+// Stella cometa: il tempo è diviso in intervalli di 8 s e in circa uno su cinque (in media ogni ~40 s) una piccola
+// cometa attraversa veloce un pezzo di cielo, in diagonale verso il basso, con testa luminosa e coda che sfuma.
+vec3 cometa(vec2 uv, float t, float px){
+  const float SLOT = 8.;
+  float k = floor(t/SLOT), ft = t - k*SLOT;
+  vec2 id = vec2(k, 17.3);
+  if(hash(id) > .2) return vec3(0.);
+  float dur = .8 + .6*hash(id+1.7);                                 // secondi di volo
+  float a = (ft - hash(id+2.9)*(SLOT-dur))/dur;                     // 0..1 durante il volo
+  if(a < 0. || a > 1.) return vec3(0.);
+  float asp = uRes.x/uRes.y;
+  vec2 p0 = vec2((hash(id+4.1)*1.4 - .7)*asp, .25 + .6*hash(id+5.3)); // parte nella metà alta
+  float ang = radians(20. + 35.*hash(id+6.7));
+  vec2 d = vec2(cos(ang)*(hash(id+8.2) < .5 ? -1. : 1.), -sin(ang));
+  vec2 testa = p0 + d*(.8 + .6*hash(id+9.9))*a;
+  vec2 rel = uv - testa;
+  float dietro = -dot(rel, d), lato = abs(dot(rel, vec2(-d.y, d.x)));
+  float coda = .45*smoothstep(0., .3, a);                           // la coda si allunga partendo
+  float u = clamp(dietro/max(coda, 1e-4), 0., 1.);
+  float largo = px*(.5 + 1.3*(1.-u));
+  float scia = step(0., dietro)*(1.-u)*(1.-u)*exp(-lato*lato/(largo*largo));
+  float r2 = dot(rel,rel)/(px*px);
+  float nucleo = exp(-r2*.35)*1.6 + exp(-sqrt(r2)*.25)*.25;
+  float sfuma = smoothstep(0., .1, a)*smoothstep(1., .65, a);
+  return (vec3(1.,.97,.9)*nucleo + vec3(.65,.8,1.)*scia*1.15)*sfuma;
+}
+vec3 stelle(vec2 uv, float t){
+  float px = 2./uRes.y;                                             // un pixel, in unità di uv
+  vec2 p = rot(t*.006)*uv + vec2(t*.004, 0.);                       // il cielo ruota piano piano
+  // cielo: blu notte, un po' più chiaro in basso, con una via lattea appena accennata
+  vec3 col = mix(vec3(.012,.018,.06), vec3(.002,.003,.014), smoothstep(-1.,1.,uv.y));
+  vec2 q = rot(.5)*p;
+  float banda = exp(-q.y*q.y*3.);
+  col += vec3(.06,.05,.11)*banda*fbm(p*2.5+11.)*fbm(p*6.-3.)*1.6;
+  vec3 c; float v;
+  v = stelleStrato(p, 42., .38, t, px, 0., c);  col += c*v*.6;       // polvere di stelle
+  v = stelleStrato(p+7.3, 16., .45, t, px, 0., c); col += c*v*.9;   // stelle medie
+  v = stelleStrato(p-3.1, 5.5, .4, t*.8, px, .9, c); col += c*v*1.3; // poche stelle brillanti
+  col += cometa(uv, t, px);                                          // ogni tanto, una stella cometa
+  return col*(1.+uBeat*.4);
+}
+
 vec3 scene(int id, vec2 uv, float t){
   if(id==0)  return plasma(uv,t);
   if(id==1)  return synth(uv,t);
@@ -608,7 +674,8 @@ vec3 scene(int id, vec2 uv, float t){
   if(id==19) return kali2d(uv,t);
   if(id==20) return apollonio(uv,t);
   if(id==21) return truchet(uv,t);
-  return giroide(uv,t);
+  if(id==22) return giroide(uv,t);
+  return stelle(uv,t);
 }
 
 void main(){
@@ -624,6 +691,7 @@ void main(){
 precision highp float;
 uniform sampler2D uT0, uT1, uT2;   // sfondo attuale, quello verso cui si sfuma, il terzo (cambio durante una dissolvenza)
 uniform float uMix, uMix2;
+uniform float uAb;    // aberrazione cromatica: 1 = normale, meno sul cielo stellato (le stelline non si sdoppiano)
 uniform vec2 uRes; uniform float uTime; uniform float uBeat;
 uniform vec4 uTint;   // viraggio di colore per brano (rgb, intensità), es. tutto blu per "Blue"
 uniform float uLinea; // linea luminosa che risale lo schermo (impostazione "linea: si"; 0 = spenta)
@@ -640,7 +708,7 @@ void main(){
   float by = fract(t*.06);
   float band = smoothstep(.035,0.,abs(uv.y-by))*uLinea;
   uv.x += sin(uv.y*140.+t*9.)*.0005 + band*.008*sin(t*37.);
-  float ab = .0022 + uBeat*.006;
+  float ab = (.0022 + uBeat*.006)*uAb;
   vec3 c = vec3(sfondo(uv+vec2(ab,0.)).r, sfondo(uv).g, sfondo(uv-vec2(ab,0.)).b);
   c = mix(c, vec3(dot(c,vec3(.3,.59,.11)))*uTint.rgb*2.2 + uTint.rgb*.04, uTint.a);
   c *= .88 + .12*sin(uv.y*360.*TAU_FIX);
@@ -738,7 +806,8 @@ addEventListener('resize', resize); resize();
 const NAMES = ['Plasma','Synthwave','Tunnel a scacchi','Caleidoscopio','Spirale',
                'Wireframe 80','Laser show','Tunnel di quadrati','Frattale di Julia','Mandala Goa','Acido liquido','Tunnel 3D',
                'Fosforo','Lampada lava','Moiré','Esagoni','Olio iridescente',
-               'Nebulosa','Mandelbrot','Frattale di Kali','Apollonio','Truchet','Giroide'];
+               'Nebulosa','Mandelbrot','Frattale di Kali','Apollonio','Truchet','Giroide',
+               'Cielo di stelle'];   // 24: sfondo tranquillo, fuori dalla rotazione casuale (non è in ERA80/ERA90)
 const NS = NAMES.length;
 // con la compilazione in background si preparano subito tutti gli sfondi (mentre c'è la schermata iniziale)
 if(parallelo) for(let i=0;i<NS;i++) scenaProg(i);
@@ -825,6 +894,11 @@ function frame(now){
   for(let i=0;i<3;i++){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D, texs[i]); }
   gl.uniform1i(P.u.uT0, 0); gl.uniform1i(P.u.uT1, 1); gl.uniform1i(P.u.uT2, 2);
   gl.uniform1f(P.u.uMix, mix1); gl.uniform1f(P.u.uMix2, mix2);
+  { // quanto cielo stellato c'è a schermo (pesi della dissolvenza come in fsPost): lì l'aberrazione cala
+    const sm = x => x*x*(3-2*x), s1 = sm(mix1), s2 = sm(mix2), ST = NS-1;
+    const peso = ((cur===ST)*(1-s1) + (nxt===ST)*s1)*(1-s2) + (thr===ST)*s2;
+    gl.uniform1f(P.u.uAb, 1 - .85*peso);
+  }
   gl.uniform2f(P.u.uRes, canvas.width, canvas.height);
   gl.uniform1f(P.u.uTime, t); gl.uniform1f(P.u.uBeat, beat);
   gl.uniform4f(P.u.uTint, tint[0], tint[1], tint[2], tint[3]);
@@ -1101,7 +1175,7 @@ const logoEl = $('logo');
   const fai = () => {
     try{
       const W = img.naturalWidth, H = img.naturalHeight; if(!W || !H) return;
-      const vh = H/74;                                   // 1vh in pixel del logo (il logo è alto 74vh)
+      const vh = H/74;                                   // bagliore proporzionato al logo (misure pensate per un logo alto 74vh)
       const pad = Math.ceil(1.6*(1.2+4+9)*vh);           // spazio per il bagliore attorno al logo
       const s = Math.min(2.5, Math.max(1, innerHeight*devicePixelRatio*.74/H));   // risoluzione ~ quella a schermo
       const c = document.createElement('canvas');
@@ -1112,7 +1186,7 @@ const logoEl = $('logo');
       x.drawImage(img, pad, pad, W, H);
       const K = (H+2*pad)/H;
       c.className = 'main bagliore';
-      c.style.height = `calc(min(74vh, ${(90*H/W).toFixed(3)}vw) * ${K.toFixed(4)})`;   // stesso logo di prima, più il bordo
+      c.style.height = `calc(min(80vh, ${(90*H/W).toFixed(3)}vw) * ${K.toFixed(4)})`;   // stesso logo delle copie (80vh), più il bordo
       c.style.width = 'auto'; c.style.maxWidth = 'none';
       img.replaceWith(c);
     }catch(e){}
@@ -1170,7 +1244,8 @@ function showLogo(){
 }
 // logo fisso: visibile per tutto il brano (non nelle pause, che hanno già il loro logo); K lo spegne e riaccende
 const logoFissoEl = $('logoFisso');
-function aggiornaLogoFisso(){ logoFissoEl.classList.toggle('on', started && logoAuto && songLogo === 'fisso' && !paused); }
+let logoFissoDa = 0, logoFissoT = 0;   // logo_dopo: il logo fisso si accende solo da questo momento
+function aggiornaLogoFisso(){ logoFissoEl.classList.toggle('on', started && logoAuto && songLogo === 'fisso' && !paused && performance.now() >= logoFissoDa); }
 setInterval(()=>{ if(started && logoAuto && songLogo === true && !paused && !document.hidden && performance.now() > nextLogoAt) showLogo(); }, 250);
 
 // ======================= SCALETTE (lette dalla cartella Progetti) =======================
@@ -1217,7 +1292,7 @@ const STD = window.SCALETTE_STANDARD || {config:'', immagini:[], percorso:'Proge
 const LIB = window.SCALETTE_LIBRERIA || [];          // Progetti\_libreria: brani configurati una volta, usabili in ogni scaletta
 const SCENE_COMUNI = window.SCALETTE_SCENE || [];   // Progetti\_scene: scene usabili in ogni scaletta
 const KNOWN = ['tipo','scena','titolo','artista','bpm','sfondi','cambio_sfondo','ordine_sfondi','dissolvenza','velocita','colore','immagini','coreografie',
-               'titolo_a_schermo','scritte','scritte_ogni','logo','logo_ogni','logo_animazione','testo','note','durata','immagini_dopo','linea'];
+               'titolo_a_schermo','scritte','scritte_ogni','logo','logo_ogni','logo_animazione','testo','note','durata','immagini_dopo','logo_dopo','linea'];
 const stdConf = parseConf(STD.config);
 ['tipo','titolo','artista','bpm','testo'].forEach(k => delete stdConf[k]);
 const STD_WARNS = Object.keys(stdConf).filter(k => !KNOWN.includes(k)).map(k => `_standard: impostazione sconosciuta "${k}"`);
@@ -1300,7 +1375,7 @@ function buildScaletta(sc){
     const s = {type:'brano', n: ++n, cartella: b.cartella, standard: !b.percorso && !scena, scena: scena ? sceneName(scena) : '',
                t: c.titolo || tN.trim(), a: c.artista ?? aN.join(' - ').trim()};
     s.bpm = num(c.bpm, null, w, 'bpm');
-    // sfondi: nomi (anche parziali) o numeri 1-23
+    // sfondi: nomi (anche parziali) o numeri 1-24
     s.scene = null;
     if(c.sfondi && !/^(tutti|tutte|casuali?)$/.test(norm(c.sfondi))){
       const idx = [];
@@ -1369,6 +1444,8 @@ function buildScaletta(sc){
     // durata: dopo quanti secondi si passa da soli al brano successivo (0 o assente = solo a mano)
     const dur = num(c.durata, 0, w, 'durata'); s.durata = dur > 0 ? Math.max(10, dur) : 0;
     s.immaginiDopo = Math.max(0, num(c.immagini_dopo, 0, w, 'immagini_dopo'));
+    // logo_dopo: secondi prima che compaia il logo (fisso: quando si accende; automatico: la prima volta)
+    s.logoDopo = c.logo_dopo === undefined || c.logo_dopo === '' ? null : Math.max(0, num(c.logo_dopo, 0, w, 'logo_dopo'));
     s.linea = siNo(c.linea, false);   // secondi prima che compaiano le immagini
     steps.push(s);
   }
@@ -1414,8 +1491,12 @@ function goStep(n){
     phase = 'run'; t0 = now; lastSpawn = 0;
     adsDa = s.immaginiDopo ? now + s.immaginiDopo*1000 : 0;
     updateAds();
-    songLogo = s.logo; logoEvery = s.logoOgni*1000; logoAnim = s.logoAnim; aggiornaLogoFisso();
-    nextLogoAt = Math.max(nextLogoAt, now + 20000);          // niente logo sopra il titolo del brano
+    songLogo = s.logo; logoEvery = s.logoOgni*1000; logoAnim = s.logoAnim;
+    logoFissoDa = s.logoDopo ? now + s.logoDopo*1000 : 0; clearTimeout(logoFissoT);
+    if(logoFissoDa) logoFissoT = setTimeout(aggiornaLogoFisso, s.logoDopo*1000 + 20);
+    aggiornaLogoFisso();
+    if(s.logoDopo !== null) nextLogoAt = now + s.logoDopo*1000;    // logo automatico: prima apparizione a logo_dopo
+    else nextLogoAt = Math.max(nextLogoAt, now + 20000);          // niente logo sopra il titolo del brano
     songTexts = s.scritte; textEvery = s.scritteOgni*1000; textI = 0;
     nextTextAt = songTexts.length ? now + (s.mostraTitolo ? 9000 : 2000) : Infinity;
     if(s.mostraTitolo) setTimeout(()=>{ if(STEPS[step] === s) showTitle(s); }, 900);
@@ -1534,6 +1615,9 @@ function startShow(){
   introEl.animate([{opacity:1},{opacity:1, offset:.35},{opacity:0}], {duration:1800, fill:'forwards'})
     .finished.then(()=>introEl.remove());
   lastStepPress = now;
+  // si parte già dallo sfondo del primo brano, senza dissolvenza dal Plasma (sfondo 1)
+  const primo = STEPS[0];
+  if(primo && primo.type === 'brano' && primo.scene && primo.scene.length && !primo.scene.includes(cur)){ cur = primo.scene[0]; scenaProg(cur); }
   if(STEPS.length) goStep(0);   // sempre dal primo brano (niente ripresa: riportava alla schermata finale dopo una ricarica)
 }
 

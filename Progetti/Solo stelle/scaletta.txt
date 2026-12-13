@@ -1,0 +1,4 @@
+# SOLO STELLE: una sola scena, il logo Pink Froid sempre al centro su un cielo notturno con stelline che luccicano.
+# Il logo iniziale e' la schermata prima di partire. K spegne/riaccende il logo.
+nome: Solo stelle
+fine: nessuno

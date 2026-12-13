@@ -1,9 +1,0 @@
-# NERD - scaletta organizzata per SCENE (le scene sono nella cartella _scene, vedi Progetti/LEGGIMI.txt)
-nome: Nerd
-fine: grazie e buona serata!
-
-brani:
-scena: Intro
-Intro
-scena: Eurythmics
-Eurythmics

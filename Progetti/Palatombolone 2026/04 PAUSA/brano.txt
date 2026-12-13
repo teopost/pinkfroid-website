@@ -1,3 +1,0 @@
-tipo: pausa
-# testo sotto il logo durante la pausa (vuoto = solo logo)
-testo: 

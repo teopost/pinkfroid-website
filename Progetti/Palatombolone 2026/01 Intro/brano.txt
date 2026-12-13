@@ -1,7 +1,0 @@
-# Tuca Tuca - Raffaella Carrà
-bpm: 
-sfondi: plasma, spirale, caleidoscopio
-immagini: pubblicita
-colore: 
-# scritte: CANTATE CON NOI! | MANI IN ALTO!
-titolo_a_schermo: no
