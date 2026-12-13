@@ -1,0 +1,8 @@
+# SCENA 16 - ESAGONI: solo lo sfondo 16 (alveare al neon con onde di luce)
+# In scaletta.txt:  scena: Esagoni   (oppure  scena: 16  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 16
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

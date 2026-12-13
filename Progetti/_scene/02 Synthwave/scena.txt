@@ -1,0 +1,8 @@
+# SCENA 02 - SYNTHWAVE: solo lo sfondo 2 (tramonto e griglia anni 80)
+# In scaletta.txt:  scena: Synthwave   (oppure  scena: 2  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 2
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

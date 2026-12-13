@@ -1,0 +1,8 @@
+# SCENA 10 - MANDALA GOA: solo lo sfondo 10 (mandala psichedelico (Goa trance))
+# In scaletta.txt:  scena: Mandala Goa   (oppure  scena: 10  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 10
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

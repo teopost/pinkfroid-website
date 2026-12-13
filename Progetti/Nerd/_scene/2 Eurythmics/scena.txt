@@ -1,0 +1,8 @@
+# SCENA 2 - EURYTHMICS: sfondo Synthwave (tramonto e griglia anni 80); dopo 5 secondi le foto di Annie Lennox
+# arrivano dal centro e volano verso lo schermo (coreografia tunnel, diversa da quella dell'Intro)
+# (le foto sono in questa cartella: da dove vengono e con che licenza sta scritto in CREDITI.txt)
+sfondi: synthwave
+immagini: brano
+immagini_dopo: 5
+coreografie: tunnel
+titolo_a_schermo: no

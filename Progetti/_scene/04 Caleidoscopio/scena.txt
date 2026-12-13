@@ -1,0 +1,8 @@
+# SCENA 04 - CALEIDOSCOPIO: solo lo sfondo 4 (caleidoscopio)
+# In scaletta.txt:  scena: Caleidoscopio   (oppure  scena: 4  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 4
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

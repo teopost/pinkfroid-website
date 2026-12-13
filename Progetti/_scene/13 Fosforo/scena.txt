@@ -1,0 +1,8 @@
+# SCENA 13 - FOSFORO: solo lo sfondo 13 (monitor a fosfori verdi, stile loop da VJ)
+# In scaletta.txt:  scena: Fosforo   (oppure  scena: 13  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 13
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

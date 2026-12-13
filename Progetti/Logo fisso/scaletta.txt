@@ -1,0 +1,4 @@
+# LOGO FISSO: niente locandine, gli sfondi scorrono uno dopo l'altro e il logo Pink Froid resta sempre al centro, in primo piano.
+# Il logo iniziale e' la schermata prima di partire; dopo l'ultimo sfondo si riparte dal primo. K spegne/riaccende il logo.
+nome: Logo fisso
+fine: nessuno

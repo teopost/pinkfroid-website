@@ -1,0 +1,7 @@
+scena: Frattale di Kali
+# niente titolo grande a schermo a ogni cambio di scena
+titolo_a_schermo: no
+# secondi prima di passare da soli alla scena successiva
+durata: 30
+# solo sfondi: niente locandine (si accendono a mano con I, P, V)
+immagini: nessuna

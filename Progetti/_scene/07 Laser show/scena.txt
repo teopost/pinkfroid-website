@@ -1,0 +1,8 @@
+# SCENA 07 - LASER SHOW: solo lo sfondo 7 (raggi laser da discoteca)
+# In scaletta.txt:  scena: Laser show   (oppure  scena: 7  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 7
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

@@ -1,3 +1,8 @@
 # file di sistema di Windows
 Thumbs.db
 desktop.ini
+
+# sito compilato da genera-sito.sh
+public/
+public.tmp-*/
+public.old-*/

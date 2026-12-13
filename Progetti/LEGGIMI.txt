@@ -3,23 +3,23 @@ COME CONFIGURARE LE VISUAL PER SCALETTA
 
 STRUTTURA
 ---------
-Progetti\
-   Palatombolone 2026\              <- una cartella per ogni scaletta (serata)
+Progetti/
+   Palatombolone 2026/              <- una cartella per ogni scaletta (serata)
       scaletta.txt                  <- nome della serata e testo finale
-      01 Tuca Tuca - Raffaella Carrà\
+      01 Tuca Tuca - Raffaella Carrà/
          brano.txt                  <- cosa deve succedere durante il brano
          (eventuali immagini .jpg .png .gif .webp per questo brano)
-      02 Sweet Dreams - Eurythmics\
-      03 Take on Me - a-ha\
-      04 PAUSA\
+      02 Sweet Dreams - Eurythmics/
+      03 Take on Me - a-ha/
+      04 PAUSA/
       ...
-   _modello brano\                  <- da copiare per fare un brano nuovo
-   _standard\brano.txt              <- impostazioni STANDARD, valgono per tutti i brani
-   _libreria\                       <- brani configurati una volta, usabili in ogni scaletta
+   _modello brano/                  <- da copiare per fare un brano nuovo
+   _standard/brano.txt              <- impostazioni STANDARD, valgono per tutti i brani
+   _libreria/                       <- brani configurati una volta, usabili in ogni scaletta
 
 CARTELLA STANDARD
 -----------------
-Progetti\_standard\brano.txt contiene le impostazioni di base di OGNI brano.
+Progetti/_standard/brano.txt contiene le impostazioni di base di OGNI brano.
 Il brano.txt di un brano scrive solo quello che vuole diverso: il resto viene dallo standard.
 Se un brano NON HA una sua cartella, si usano solo le impostazioni standard.
 Le immagini messe in _standard si usano con  immagini: brano  per i brani che non ne hanno di proprie.
@@ -40,7 +40,7 @@ DUE MODI DI SCRIVERE UNA SCALETTA
       Blue - Eiffel 65
 
    Per ogni brano dell'elenco il programma cerca una cartella con quel titolo:
-   prima nella cartella della scaletta, poi in Progetti\_libreria (il numero davanti al
+   prima nella cartella della scaletta, poi in Progetti/_libreria (il numero davanti al
    nome della cartella non conta). Se non la trova usa la cartella standard: un brano
    nuovo funziona subito, anche senza averlo configurato.
    La schermata iniziale elenca in azzurro i brani che usano solo lo standard.
@@ -60,13 +60,13 @@ SCENE (il modo più comodo)
 --------------------------
 Invece di configurare ogni brano, si preparano poche SCENE (es. Intro, Neon anni 80,
 TV anni 80, Disco, Rave anni 90) e nell'elenco si dice quale scena usare.
-Esempio completo: Progetti\Palatombolone 2026 v2
+Esempio completo: Progetti/Palatombolone 2026 v2
 
-   Palatombolone 2026 v2\
+   Palatombolone 2026 v2/
       scaletta.txt
-      _scene\
-         1 Intro\scena.txt
-         2 Neon anni 80\scena.txt
+      _scene/
+         1 Intro/scena.txt
+         2 Neon anni 80/scena.txt
          ...
 
 - scena.txt ha le stesse impostazioni di brano.txt (sfondi, colore, immagini, coreografie,
@@ -78,17 +78,23 @@ Esempio completo: Progetti\Palatombolone 2026 v2
   (es. Blue: stessa scena "Rave anni 90" ma colore blu e niente immagini).
   Nel brano.txt si può anche scrivere  scena: Disco  per sceglierla da lì.
 - Ordine di precedenza: standard  <  scena  <  bpm nell'elenco  <  brano.txt del brano.
-- Scene da usare in più scalette: mettetele in  Progetti\_scene  (stessa struttura).
-- Durante lo show, nell'aiuto (H) il brano corrente compare con la sua scena tra [ ].
+- Scene da usare in più scalette: mettetele in  Progetti/_scene  (stessa struttura).
+  Ci sono già 23 scene pronte, una per sfondo: "01 Plasma" ... "23 Giroide"
+  (es.  scena: Laser show  usa solo il laser).
+- Durante lo show, nell'aiuto (H) compare la riga  SCENA:  con la scena in corso.
+- Esempio di show continuo con tutte le scene: Progetti/Show continuo.
 
 DOPO OGNI MODIFICA
 ------------------
-Doppio clic su  aggiorna-progetti.bat  (nella cartella principale), poi riaprite il file visual-<progetto>.html.
-Se in un brano.txt c'è un errore di scrittura, la schermata iniziale lo segnala in rosso.
+Si compila il sito del progetto da pubblicare (uno alla volta), dalla cartella principale:
 
-Ogni progetto ha il suo show: Progetti\Palatombolone 2026 v2  ->  visual-Palatombolone-2026-v2.html
-Il .bat li rigenera TUTTI ogni volta e toglie quelli dei progetti che non esistono più.
-I file visual-*.html non vanno modificati a mano: verrebbero riscritti al prossimo aggiornamento.
+   ./genera-sito.sh "Palatombolone 2026 v2"
+
+Il sito completo finisce nella cartella  public  : la home è public/index.html, le immagini
+sono copiate accanto. È quella la cartella da pubblicare (o da copiare su chiavetta).
+Senza nome di progetto il comando elenca i progetti disponibili.
+Se in un brano.txt c'è un errore di scrittura, la schermata iniziale lo segnala in rosso.
+Il contenuto di public viene riscritto a ogni compilazione: non va modificato a mano.
 
 IMMAGINI
 --------
@@ -96,7 +102,7 @@ Le immagini dello show stanno nelle sottocartelle di  Immagini  (nomi liberi):
 - se il nome della cartella contiene "telefilm" le immagini vanno nei televisori,
   altrimenti sono trattate come pubblicità;
 - le cartelle che iniziano con _ vengono ignorate.
-Dopo aver aggiunto, tolto o rinominato immagini o cartelle: doppio clic su aggiorna-progetti.bat.
+Dopo aver aggiunto, tolto o rinominato immagini o cartelle: ricompilate con  ./genera-sito.sh "<progetto>".
 
 BRANO.TXT - IMPOSTAZIONI (tutte facoltative)
 --------------------------------------------
@@ -109,11 +115,16 @@ bpm: 120                              velocità delle visual adattata al tempo d
 velocita: 1.2                         oppure velocità a mano (1 = normale, 0.5 = metà, 2 = doppia)
 
 sfondi: plasma, spirale, caleidoscopio
-        gli sfondi che si alternano durante il brano (nomi anche parziali, oppure numeri 1-12):
+        gli sfondi che si alternano durante il brano (nomi anche parziali, oppure numeri 1-23):
           1 plasma            5 spirale           9 julia (frattale)
           2 synthwave         6 wireframe        10 mandala
           3 tunnel a scacchi  7 laser            11 acido liquido
           4 caleidoscopio     8 tunnel di quadrati 12 tunnel 3d
+         13 fosforo          15 moire            17 olio iridescente
+         14 lampada lava     16 esagoni          18 nebulosa
+         19 mandelbrot       21 apollonio        23 giroide
+         20 frattale di kali 22 truchet
+        ("frattale" da solo = Julia e Kali)
         "tunnel" da solo = tutti e tre i tunnel.  "tutti" = tutti (è il valore normale)
 cambio_sfondo: 40                     ogni quanti secondi cambia sfondo
 ordine_sfondi: in ordine              gli sfondi scorrono nell'ordine scritto in "sfondi:" e poi
@@ -131,6 +142,8 @@ immagini: pubblicita, telefilm        quali immagini far apparire:
         nessuna     = solo sfondi
         (si possono combinare con la virgola; normale = pubblicita, telefilm)
 
+immagini_dopo: 5                      secondi di attesa prima che compaiano le immagini (normale: subito)
+
 coreografie: videowall, protagonista  come si muovono le immagini (normale = tutte quelle adatte):
         fluttuanti, tunnel, protagonista, nastro, pioggia     (pubblicità / immagini del brano)
         videowall, televisori                                   (telefilm / immagini del brano)
@@ -143,7 +156,12 @@ scritte_ogni: 30                      ogni quanti secondi compare una scritta
 
 logo: si                              il logo Pink Froid compare ogni tanto durante il brano (si/no)
 logo_ogni: 50                         ogni quanti secondi
+logo: fisso                           il logo resta SEMPRE al centro, in primo piano sopra gli sfondi
+                                      (si spegne e riaccende col tasto K). Esempio: Progetti/Logo fisso
 
+linea: si                             linea luminosa che risale lo schermo come su un vecchio TV (normale: no)
+durata: 60                            dopo quanti secondi si passa DA SOLI al brano successivo
+                                      (per gli show continui; senza durata si cambia solo a mano)
 note: ...                             appunti vostri, ignorati
 
 Per le pause:
@@ -153,7 +171,8 @@ testo: torniamo subito!               scritta sotto il logo durante la pausa (fa
 SCALETTA.TXT
 ------------
 nome: Palatombolone 2026              nome mostrato nella schermata iniziale
-fine: grazie e buona serata!          scritta sotto il logo dopo l'ultimo brano ("nessuno" = solo logo)
+fine: grazie e buona serata!          scritta sotto il logo dopo l'ultimo brano
+                                      "nessuno" = niente schermata finale: dopo l'ultimo brano si riparte dal primo
 
 IMMAGINI DEL BRANO
 ------------------
@@ -166,4 +185,6 @@ TASTI DURANTE LO SHOW
 →  PAG GIÙ  INVIO   brano successivo (o pausa)        ←  PAG SU   indietro
 HOME                torna al primo brano              B  oppure  .   schermo nero
 N                   titoli dei brani on/off           I   immagini on/off
+P                   solo pubblicità                   V   solo telefilm   (di nuovo: spente)
 F                   schermo intero                    H   aiuto con tutti i tasti
+D                   informazioni di debug (sfondo, shader, tempi, fps) in basso a sinistra

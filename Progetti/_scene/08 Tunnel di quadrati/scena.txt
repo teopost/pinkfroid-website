@@ -1,0 +1,8 @@
+# SCENA 08 - TUNNEL DI QUADRATI: solo lo sfondo 8 (tunnel di quadrati)
+# In scaletta.txt:  scena: Tunnel di quadrati   (oppure  scena: 8  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 8
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

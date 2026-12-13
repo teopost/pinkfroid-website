@@ -1,0 +1,8 @@
+# SCENA 21 - APOLLONIO: solo lo sfondo 21 (cerchi che si toccano all'infinito)
+# In scaletta.txt:  scena: Apollonio   (oppure  scena: 21  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 21
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

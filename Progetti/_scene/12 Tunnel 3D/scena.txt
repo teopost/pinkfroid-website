@@ -1,0 +1,8 @@
+# SCENA 12 - TUNNEL 3D: solo lo sfondo 12 (tunnel 3D)
+# In scaletta.txt:  scena: Tunnel 3D   (oppure  scena: 12  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 12
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

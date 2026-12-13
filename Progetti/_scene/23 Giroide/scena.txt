@@ -1,0 +1,8 @@
+# SCENA 23 - GIROIDE: solo lo sfondo 23 (volo dentro una superficie giroide)
+# In scaletta.txt:  scena: Giroide   (oppure  scena: 23  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 23
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

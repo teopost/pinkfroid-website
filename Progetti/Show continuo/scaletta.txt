@@ -1,0 +1,4 @@
+# SHOW CONTINUO: tutte le scene di Progetti/_scene, una dopo l'altra, ognuna per "durata" secondi (30).
+# Dopo l'ultima si riparte dalla prima ("fine: nessuno"). Invio / frecce cambiano scena anche a mano.
+nome: Show continuo
+fine: nessuno

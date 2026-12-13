@@ -1,0 +1,8 @@
+# SCENA 22 - TRUCHET: solo lo sfondo 22 (archi al neon in cui scorre la luce)
+# In scaletta.txt:  scena: Truchet   (oppure  scena: 22  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 22
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

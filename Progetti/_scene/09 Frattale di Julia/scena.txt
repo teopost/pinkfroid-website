@@ -1,0 +1,8 @@
+# SCENA 09 - FRATTALE DI JULIA: solo lo sfondo 9 (frattale di Julia)
+# In scaletta.txt:  scena: Frattale di Julia   (oppure  scena: 9  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 9
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

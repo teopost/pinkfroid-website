@@ -1,0 +1,8 @@
+# SCENA 18 - NEBULOSA: solo lo sfondo 18 (volo dentro una nebulosa frattale)
+# In scaletta.txt:  scena: Nebulosa   (oppure  scena: 18  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 18
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si

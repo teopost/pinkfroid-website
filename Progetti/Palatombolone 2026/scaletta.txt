@@ -1,4 +1,4 @@
-# Impostazioni della scaletta (vedi Progetti\LEGGIMI.txt)
+# Impostazioni della scaletta (vedi Progetti/LEGGIMI.txt)
 nome: Palatombolone 2026
 # testo sotto il logo alla fine dello show ("nessuno" per non mostrarlo)
 fine: grazie e buona serata!

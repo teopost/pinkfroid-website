@@ -1,0 +1,8 @@
+# SCENA 06 - WIREFRAME 80: solo lo sfondo 6 (paesaggio in wireframe anni 80)
+# In scaletta.txt:  scena: Wireframe 80   (oppure  scena: 6  se la scaletta non ha una sua scena con quel numero)
+# Le altre impostazioni vengono da Progetti/_standard/brano.txt: si possono cambiare qui sotto.
+sfondi: 6
+# immagini: pubblicita, telefilm
+# coreografie: tutte
+# colore: nessuno
+# logo: si
