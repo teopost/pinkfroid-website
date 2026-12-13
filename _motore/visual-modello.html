@@ -60,6 +60,7 @@
   /* ---- logo della band ---- */
   #logo{position:fixed;inset:0;pointer-events:none}
   #logo img{position:absolute;left:50%;top:50%;height:74vh;max-width:90vw;object-fit:contain;opacity:0;will-change:transform,opacity}
+  #logo canvas.bagliore{position:absolute;left:50%;top:50%;opacity:0;will-change:transform,opacity}
   #logo img.main{filter:drop-shadow(0 0 1.2vh #fff) drop-shadow(0 0 4vh #ff2fd0) drop-shadow(0 0 9vh #00f0ff)}
   #logo img.echo1{filter:hue-rotate(140deg) saturate(3);mix-blend-mode:screen}
   #logo img.echo2{filter:hue-rotate(250deg) saturate(3);mix-blend-mode:screen}
@@ -172,8 +173,10 @@ in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }
 
 <script id="fsScene" type="x-shader">#version 300 es
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform int uA; uniform int uB; uniform float uMix; uniform float uBeat;
-uniform int uC; uniform float uMix2;   // terzo sfondo: cambio arrivato mentre era già in corso una dissolvenza
+// Ogni sfondo è compilato come programma a sé: il JS aggiunge "#define SCENA n" e il compilatore tiene solo quella scena.
+// (Uno shader unico con tutte le scene richiamate 3 volte per le dissolvenze impiegava ~20 s a compilare su Windows/ANGLE,
+// bloccando tutto Chrome a ogni ricarica senza cache.) Le dissolvenze le fa fsPost mescolando le texture delle scene.
+uniform vec2 uRes; uniform float uTime; uniform float uBeat;
 out vec4 o;
 #define TAU 6.2831853
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -611,9 +614,7 @@ vec3 scene(int id, vec2 uv, float t){
 void main(){
   vec2 uv = (gl_FragCoord.xy*2.-uRes)/uRes.y;
   uv *= 1.-uBeat*.07;
-  vec3 c = scene(uA,uv,uTime);
-  if(uMix>0.) c = mix(c, scene(uB,uv,uTime), smoothstep(0.,1.,uMix));
-  if(uMix2>0.) c = mix(c, scene(uC,uv,uTime), smoothstep(0.,1.,uMix2));
+  vec3 c = scene(SCENA,uv,uTime);
   c *= 1.+uBeat*.35;
   o = vec4(c,1.);
 }
@@ -621,18 +622,26 @@ void main(){
 
 <script id="fsPost" type="x-shader">#version 300 es
 precision highp float;
-uniform sampler2D uTex; uniform vec2 uRes; uniform float uTime; uniform float uBeat;
+uniform sampler2D uT0, uT1, uT2;   // sfondo attuale, quello verso cui si sfuma, il terzo (cambio durante una dissolvenza)
+uniform float uMix, uMix2;
+uniform vec2 uRes; uniform float uTime; uniform float uBeat;
 uniform vec4 uTint;   // viraggio di colore per brano (rgb, intensità), es. tutto blu per "Blue"
 uniform float uLinea; // linea luminosa che risale lo schermo (impostazione "linea: si"; 0 = spenta)
 out vec4 o;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+vec3 sfondo(vec2 p){
+  vec3 c = texture(uT0,p).rgb;
+  if(uMix>0.) c = mix(c, texture(uT1,p).rgb, smoothstep(0.,1.,uMix));
+  if(uMix2>0.) c = mix(c, texture(uT2,p).rgb, smoothstep(0.,1.,uMix2));
+  return c;
+}
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; float t=uTime;
   float by = fract(t*.06);
   float band = smoothstep(.035,0.,abs(uv.y-by))*uLinea;
   uv.x += sin(uv.y*140.+t*9.)*.0005 + band*.008*sin(t*37.);
   float ab = .0022 + uBeat*.006;
-  vec3 c = vec3(texture(uTex,uv+vec2(ab,0.)).r, texture(uTex,uv).g, texture(uTex,uv-vec2(ab,0.)).b);
+  vec3 c = vec3(sfondo(uv+vec2(ab,0.)).r, sfondo(uv).g, sfondo(uv-vec2(ab,0.)).b);
   c = mix(c, vec3(dot(c,vec3(.3,.59,.11)))*uTint.rgb*2.2 + uTint.rgb*.04, uTint.a);
   c *= .88 + .12*sin(uv.y*360.*TAU_FIX);
   c += band*.07;
@@ -649,39 +658,60 @@ const gl = canvas.getContext('webgl2', {antialias:false, preserveDrawingBuffer:f
 const fail = msg => { $('err').style.display='block'; $('err').textContent = msg; throw new Error(msg); };
 if(!gl) fail('WebGL2 non disponibile su questo browser. Usa Chrome o Edge aggiornati.');
 
-function prog(fsId){
-  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src.trim()); gl.compileShader(s);
-    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) fail(fsId+': '+gl.getShaderInfoLog(s)); return s; };
-  const p = gl.createProgram();
-  gl.attachShader(p, mk(gl.VERTEX_SHADER, $('vs').textContent));
-  gl.attachShader(p, mk(gl.FRAGMENT_SHADER, $(fsId).textContent.replace('TAU_FIX','6.2831853')));
+// Compilazione: col KHR_parallel_shader_compile i programmi si compilano in background (Chrome non si blocca)
+// e si usano solo quando sono pronti; senza estensione si compilano al primo uso.
+const parallelo = gl.getExtension('KHR_parallel_shader_compile');
+const VS_SRC = $('vs').textContent.trim();
+function prog(nome, fsSrc){
+  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const p = gl.createProgram(), vs = mk(gl.VERTEX_SHADER, VS_SRC), fs = mk(gl.FRAGMENT_SHADER, fsSrc);
+  gl.attachShader(p, vs); gl.attachShader(p, fs);
   gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p);
-  if(!gl.getProgramParameter(p, gl.LINK_STATUS)) fail(gl.getProgramInfoLog(p));
-  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-  for(let i=0;i<n;i++){ const nm = gl.getActiveUniform(p,i).name; u[nm] = gl.getUniformLocation(p,nm); }
-  return {p,u};
+  const pr = {p, u:null};
+  pr.pronto = () => {                        // non blocca: false finché il compilatore lavora in background
+    if(pr.u) return true;
+    if(parallelo && !gl.getProgramParameter(p, parallelo.COMPLETION_STATUS_KHR)) return false;
+    if(!gl.getProgramParameter(p, gl.LINK_STATUS))
+      fail(nome+': '+(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(p)));
+    pr.u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for(let i=0;i<n;i++){ const nm = gl.getActiveUniform(p,i).name; pr.u[nm] = gl.getUniformLocation(p,nm); }
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    return true;
+  };
+  return pr;
 }
-const S = prog('fsScene'), P = prog('fsPost');
+const FS_SCENA = $('fsScene').textContent.trim().replace('TAU_FIX','6.2831853');
+const progScene = [];
+const scenaProg = i => progScene[i] ||= prog('sfondo '+(i+1), FS_SCENA.replace('\n', `\n#define SCENA ${i}\n`));
+const scenaPronta = i => scenaProg(i).pronto();
+const P = prog('fsPost', $('fsPost').textContent.trim().replace('TAU_FIX','6.2831853'));
+P.pronto();
 
 gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
 gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 
-let tex, fbo, fw, fh;
+// tre texture: sfondo attuale, quello verso cui si sfuma, il terzo (cambio arrivato durante una dissolvenza)
+let texs = [], fbos = [], fw, fh;
 function resize(){
   const w = innerWidth, h = innerHeight;
   canvas.width = w; canvas.height = h;
   const k = Math.min(1, 1280 / w) * qual;     // la scena gira max a ~1280px (look retrò), ridotta se il PC fatica
   fw = Math.max(2, Math.round(w*k)); fh = Math.max(2, Math.round(h*k));
-  if(tex) { gl.deleteTexture(tex); gl.deleteFramebuffer(fbo); }
-  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,fw,fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  texs.forEach(x => gl.deleteTexture(x)); fbos.forEach(x => gl.deleteFramebuffer(x));
+  texs = []; fbos = [];
+  for(let i=0;i<3;i++){
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,fw,fh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT);
+    texs.push(tex); fbos.push(fbo);
+  }
 }
 // qualità adattiva: se i fotogrammi diventano lenti (sotto i 40 fps) gli sfondi si calcolano a risoluzione più bassa,
 // così la scheda grafica non resta mai bloccata a lungo su un fotogramma (altrimenti anche il refresh della pagina si blocca)
@@ -710,6 +740,8 @@ const NAMES = ['Plasma','Synthwave','Tunnel a scacchi','Caleidoscopio','Spirale'
                'Fosforo','Lampada lava','Moiré','Esagoni','Olio iridescente',
                'Nebulosa','Mandelbrot','Frattale di Kali','Apollonio','Truchet','Giroide'];
 const NS = NAMES.length;
+// con la compilazione in background si preparano subito tutti gli sfondi (mentre c'è la schermata iniziale)
+if(parallelo) for(let i=0;i<NS;i++) scenaProg(i);
 // scena casuale diversa da quella attuale, alternando dove possibile anni 70/80 e 90
 const ERA80 = [0,1,5,6,7,13,14,18,21], ERA90 = [2,3,4,8,9,10,11,12,15,16,17,19,20,22];
 function randomScene(){
@@ -767,25 +799,33 @@ function frame(now){
   beat = Math.max(audioLevel(), beat*0.88);
   sinceSwitch += dt;
   if(auto && fadeT < 0 && sinceSwitch > sceneSec) goTo(randomScene());
-  if(fade2 >= 0){ fade2 += dt/fadeSec; if(fade2 >= 1){
+  // la dissolvenza avanza solo quando lo sfondo di arrivo è compilato (di solito lo è già da tempo)
+  if(fade2 >= 0){ if(scenaPronta(thr)) fade2 += dt/fadeSec; if(fade2 >= 1){
     cur = thr; fadeT = -1; fade2 = -1;
     if(pending >= 0 && pending !== cur){ nxt = pending; fadeT = 0; }
     pending = -1;
   } }
-  else if(fadeT >= 0){ fadeT += dt/fadeSec; if(fadeT >= 1){ cur = nxt; fadeT = -1; } }
+  else if(fadeT >= 0){ if(scenaPronta(nxt)) fadeT += dt/fadeSec; if(fadeT >= 1){ cur = nxt; fadeT = -1; } }
 
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0,0,fw,fh);
-  gl.useProgram(S.p);
-  gl.uniform2f(S.u.uRes, fw, fh); gl.uniform1f(S.u.uTime, t);
-  gl.uniform1i(S.u.uA, cur); gl.uniform1i(S.u.uB, nxt);
-  gl.uniform1f(S.u.uMix, fadeT < 0 ? 0 : fadeT); gl.uniform1f(S.u.uBeat, beat);
-  gl.uniform1i(S.u.uC, thr); gl.uniform1f(S.u.uMix2, fade2 < 0 ? 0 : fade2);
-  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const mix1 = fadeT < 0 ? 0 : fadeT, mix2 = fade2 < 0 ? 0 : fade2;
+  const disegna = (slot, i) => {             // uno sfondo nella sua texture (se non è ancora compilato resta quella di prima)
+    const S = scenaProg(i); if(!S.pronto()) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbos[slot]); gl.viewport(0,0,fw,fh);
+    gl.useProgram(S.p);
+    gl.uniform2f(S.u.uRes, fw, fh); gl.uniform1f(S.u.uTime, t); gl.uniform1f(S.u.uBeat, beat);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  disegna(0, cur);
+  if(mix1 > 0) disegna(1, nxt);
+  if(mix2 > 0) disegna(2, thr);
+  if(!P.pronto()){ requestAnimationFrame(frame); return; }
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0,0,canvas.width,canvas.height);
   gl.useProgram(P.p);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-  gl.uniform1i(P.u.uTex, 0); gl.uniform2f(P.u.uRes, canvas.width, canvas.height);
+  for(let i=0;i<3;i++){ gl.activeTexture(gl.TEXTURE0+i); gl.bindTexture(gl.TEXTURE_2D, texs[i]); }
+  gl.uniform1i(P.u.uT0, 0); gl.uniform1i(P.u.uT1, 1); gl.uniform1i(P.u.uT2, 2);
+  gl.uniform1f(P.u.uMix, mix1); gl.uniform1f(P.u.uMix2, mix2);
+  gl.uniform2f(P.u.uRes, canvas.width, canvas.height);
   gl.uniform1f(P.u.uTime, t); gl.uniform1f(P.u.uBeat, beat);
   gl.uniform4f(P.u.uTint, tint[0], tint[1], tint[2], tint[3]);
   gl.uniform1f(P.u.uLinea, linea);
@@ -1053,19 +1093,73 @@ setInterval(()=>{
 
 // ---- logo Pink Froid: appare ogni tanto con un ingresso a spirale ----
 const logoEl = $('logo');
+// Il bagliore del logo (3 drop-shadow sfocati) costa caro se calcolato a ogni frame: nell'uscita il logo si ingrandisce
+// fino a 7× e i filtri si ricalcolano su superfici enormi (scatti da 100 ms). Lo si "cuoce" una volta in un canvas
+// con gli stessi filtri e l'animazione scala solo una bitmap. Se il browser non sa filtrare il canvas resta il CSS.
+(function cuociBagliore(){
+  const img = logoEl.querySelector('img.main');
+  const fai = () => {
+    try{
+      const W = img.naturalWidth, H = img.naturalHeight; if(!W || !H) return;
+      const vh = H/74;                                   // 1vh in pixel del logo (il logo è alto 74vh)
+      const pad = Math.ceil(1.6*(1.2+4+9)*vh);           // spazio per il bagliore attorno al logo
+      const s = Math.min(2.5, Math.max(1, innerHeight*devicePixelRatio*.74/H));   // risoluzione ~ quella a schermo
+      const c = document.createElement('canvas');
+      c.width = Math.round((W+2*pad)*s); c.height = Math.round((H+2*pad)*s);
+      const x = c.getContext('2d'); if(!('filter' in x)) return;
+      x.scale(s, s);
+      x.filter = `drop-shadow(0 0 ${1.2*vh}px #fff) drop-shadow(0 0 ${4*vh}px #ff2fd0) drop-shadow(0 0 ${9*vh}px #00f0ff)`;
+      x.drawImage(img, pad, pad, W, H);
+      const K = (H+2*pad)/H;
+      c.className = 'main bagliore';
+      c.style.height = `calc(min(74vh, ${(90*H/W).toFixed(3)}vw) * ${K.toFixed(4)})`;   // stesso logo di prima, più il bordo
+      c.style.width = 'auto'; c.style.maxWidth = 'none';
+      img.replaceWith(c);
+    }catch(e){}
+  };
+  if(img.complete && img.naturalWidth) fai(); else img.addEventListener('load', fai, {once:true});
+})();
 const LOGO_EVERY_MS = 50000, LOGO_DUR = 11000;   // ogni 50 s, resta in scena circa 11 s
 let logoAuto = true, songLogo = true, logoEvery = LOGO_EVERY_MS, logoBusy = false, nextLogoAt = performance.now() + 9000;
+// Animazioni del logo. Ogni fotogramma usa la stessa lista di trasformazioni, così il browser interpola davvero
+// i giri (es. -900deg) invece di prendere la scorciatoia. La parte centrale (in scena) è uguale per tutte;
+// cambiano l'entrata (fino a 0.17 della durata) e l'uscita (da 0.84). logo_animazione: varia = ogni volta diverse.
+const LT = f => `${C}translate(${f.x||0}vw,${f.y||0}vh) perspective(1200px) rotateX(${f.rx||0}deg) rotateY(${f.ry||0}deg) rotate(${f.r||0}deg) scale(${f.sx ?? f.s ?? 1},${f.sy ?? f.s ?? 1})`;
+const LOGO_IN = {
+  spirale:  () => [{s:.02, r:-900, o:0, e:'cubic-bezier(.15,.8,.3,1.25)'}],
+  caduta:   () => [{y:-125, r:-22, e:'cubic-bezier(.55,0,1,.45)'}, {at:.1, y:3, r:2, sx:1.18, sy:.86, e:'ease-out'}],
+  moneta:   () => [{ry:-1080, s:.12, o:0, e:'cubic-bezier(.2,.7,.3,1)'}],
+  pubblico: () => [{s:9, r:35, o:0, e:'cubic-bezier(.2,.8,.3,1)'}],
+  accensione: () => [{sx:0, sy:.005, o:0, e:'ease-out'}, {at:.05, sx:1.4, sy:.005, e:'cubic-bezier(.3,1.4,.5,1)'}],
+  laterale: () => { const d = Math.random()<.5 ? -1 : 1; return [{x:140*d, r:45*d, e:'cubic-bezier(.2,.9,.3,1.2)'}]; },
+  ribalta:  () => [{rx:-100, y:-12, s:.6, o:0, e:'cubic-bezier(.2,.8,.3,1.2)'}],
+  molla:    () => [{y:115, s:.55, e:'cubic-bezier(.3,1.45,.5,1)'}],
+};
+const LOGO_OUT = {
+  esplosione: () => ({e:'cubic-bezier(.6,0,.95,.5)', k:[{s:7, r:25, o:0}]}),
+  risucchio:  () => ({e:'cubic-bezier(.55,0,.9,.4)', k:[{s:.01, r:-900, o:0}]}),
+  razzo:      () => ({e:'cubic-bezier(.6,-.35,.9,.45)', k:[{y:-135, r:10, sx:.8, sy:1.15}]}),
+  caduta:     () => ({e:'cubic-bezier(.55,0,1,.45)', k:[{y:135, r:-35}]}),
+  spegnimento:() => ({e:'ease-in', k:[{at:.94, sx:1.5, sy:.005}, {sx:0, sy:.005, o:0}]}),
+  moneta:     () => ({e:'cubic-bezier(.5,0,.8,.3)', k:[{ry:900, s:.05, o:0}]}),
+  laterale:   () => { const d = Math.random()<.5 ? -1 : 1; return {e:'cubic-bezier(.5,-.3,.9,.5)', k:[{x:150*d, r:50*d}]}; },
+  ribalta:    () => ({e:'ease-in', k:[{rx:95, y:8, s:.75, o:0}]}),
+};
+let logoAnim = 'spirale', ultimaIn = '', ultimaOut = '', logoUltima = '';
+const pescaDiversa = (nomi, prima) => { const o = nomi.filter(n => n !== prima); return o[Math.floor(Math.random()*o.length)]; };
 function showLogo(){
   if(logoBusy) return; logoBusy = true;
+  let inN = 'spirale', outN = 'esplosione';
+  if(logoAnim === 'varia'){ inN = ultimaIn = pescaDiversa(Object.keys(LOGO_IN), ultimaIn); outN = ultimaOut = pescaDiversa(Object.keys(LOGO_OUT), ultimaOut); }
+  logoUltima = inN + ' → ' + outN;
+  const fr = (f, off) => { const o = {transform: LT(f), opacity: f.o ?? 1}; if(off !== undefined) o.offset = off; if(f.e) o.easing = f.e; return o; };
+  const ing = LOGO_IN[inN](), usc = LOGO_OUT[outN]();
   const k = [
-    {transform:`${C}scale(.02) rotate(-900deg)`, opacity:0, easing:'cubic-bezier(.15,.8,.3,1.25)'},
-    {transform:`${C}scale(1.1) rotate(0deg)`,   opacity:1, offset:.17},
-    {transform:`${C}scale(.97) rotate(-2deg)`,  opacity:1, offset:.3},
-    {transform:`${C}scale(1.04) rotate(2deg)`,  opacity:1, offset:.55},
-    {transform:`${C}scale(1) rotate(-1deg)`,    opacity:1, offset:.84, easing:'cubic-bezier(.6,0,.95,.5)'},
-    {transform:`${C}scale(7) rotate(25deg)`,    opacity:0}
+    ...ing.map((f, i) => fr(f, i ? f.at : 0)),
+    fr({s:1.1}, .17), fr({s:.97, r:-2}, .3), fr({s:1.04, r:2}, .55), fr({s:1, r:-1, e:usc.e}, .84),
+    ...usc.k.map((f, i) => fr(f, i === usc.k.length-1 ? 1 : f.at)),
   ];
-  const imgs = logoEl.querySelectorAll('img');
+  const imgs = logoEl.children;   // echo2, echo1, principale (img o canvas col bagliore già calcolato)
   // le due copie colorate seguono in ritardo: effetto scia psichedelica
   imgs[0].animate(k.map(f=>({...f, opacity:f.opacity*.55})), {duration:LOGO_DUR, delay:260, fill:'both'});
   imgs[1].animate(k.map(f=>({...f, opacity:f.opacity*.7})),  {duration:LOGO_DUR, delay:130, fill:'both'});
@@ -1123,7 +1217,7 @@ const STD = window.SCALETTE_STANDARD || {config:'', immagini:[], percorso:'Proge
 const LIB = window.SCALETTE_LIBRERIA || [];          // Progetti\_libreria: brani configurati una volta, usabili in ogni scaletta
 const SCENE_COMUNI = window.SCALETTE_SCENE || [];   // Progetti\_scene: scene usabili in ogni scaletta
 const KNOWN = ['tipo','scena','titolo','artista','bpm','sfondi','cambio_sfondo','ordine_sfondi','dissolvenza','velocita','colore','immagini','coreografie',
-               'titolo_a_schermo','scritte','scritte_ogni','logo','logo_ogni','testo','note','durata','immagini_dopo','linea'];
+               'titolo_a_schermo','scritte','scritte_ogni','logo','logo_ogni','logo_animazione','testo','note','durata','immagini_dopo','linea'];
 const stdConf = parseConf(STD.config);
 ['tipo','titolo','artista','bpm','testo'].forEach(k => delete stdConf[k]);
 const STD_WARNS = Object.keys(stdConf).filter(k => !KNOWN.includes(k)).map(k => `_standard: impostazione sconosciuta "${k}"`);
@@ -1268,6 +1362,10 @@ function buildScaletta(sc){
     s.scritteOgni = Math.max(8, num(c.scritte_ogni, 30, w, 'scritte_ogni'));
     s.logo = /^fiss/.test(norm(c.logo ?? '')) ? 'fisso' : siNo(c.logo, true);   // si / no / fisso
     s.logoOgni = Math.max(15, num(c.logo_ogni, LOGO_EVERY_MS/1000, w, 'logo_ogni'));
+    // logo_animazione: spirale (normale: entra a spirale ed esplode) / varia (ogni volta entrata e uscita diverse)
+    const la = norm(c.logo_animazione ?? '');
+    s.logoAnim = /^(var|cas|divers|random|tutt)/.test(la) ? 'varia' : 'spirale';
+    if(la && !/^(var|cas|divers|random|tutt|spiral|normal|classic)/.test(la)) w(`logo_animazione "${c.logo_animazione}": valori ammessi spirale o varia`);
     // durata: dopo quanti secondi si passa da soli al brano successivo (0 o assente = solo a mano)
     const dur = num(c.durata, 0, w, 'durata'); s.durata = dur > 0 ? Math.max(10, dur) : 0;
     s.immaginiDopo = Math.max(0, num(c.immagini_dopo, 0, w, 'immagini_dopo'));
@@ -1316,7 +1414,7 @@ function goStep(n){
     phase = 'run'; t0 = now; lastSpawn = 0;
     adsDa = s.immaginiDopo ? now + s.immaginiDopo*1000 : 0;
     updateAds();
-    songLogo = s.logo; logoEvery = s.logoOgni*1000; aggiornaLogoFisso();
+    songLogo = s.logo; logoEvery = s.logoOgni*1000; logoAnim = s.logoAnim; aggiornaLogoFisso();
     nextLogoAt = Math.max(nextLogoAt, now + 20000);          // niente logo sopra il titolo del brano
     songTexts = s.scritte; textEvery = s.scritteOgni*1000; textI = 0;
     nextTextAt = songTexts.length ? now + (s.mostraTitolo ? 9000 : 2000) : Infinity;
@@ -1559,7 +1657,7 @@ function aggiornaDebug(){
   L.push(`  colore   ${tint[3] > .01 ? 'rgb(' + tint.slice(0,3).map(x=>x.toFixed(2)).join(',') + ') ' + Math.round(tint[3]*100) + '%' : 'nessuno'} · linea ${linea ? 'ON' : 'OFF'} · ritmo ${beat.toFixed(2)}${analyser ? ' (microfono)' : ''}`);
   L.push(`IMMAGINI   ${adsOn ? 'ON' : 'OFF'}${forzate ? ' (forzate: ' + forzate + ')' : ''}${adsDa > now ? ' · partono tra ' + sec(adsDa - now) : ''} · pubblicità ${adsPool.length}, telefilm ${tvPool.length} · in scena ${adsEl.children.length}`);
   L.push(`  coreogr. ${MODES[mi] ? MODES[mi].n : '—'} (${phase}) · ammesse: ${allowedModes.map(i=>MODES[i].n).join(', ') || 'nessuna'}`);
-  L.push(`LOGO       ${songLogo === 'fisso' ? (logoAuto ? 'FISSO' : 'FISSO (spento con K)') : songLogo && logoAuto ? 'ogni ' + Math.round(logoEvery/1000) + ' s, prossimo tra ' + sec(nextLogoAt - now) : 'OFF'}${logoBusy ? ' · in scena' : ''}`);
+  L.push(`LOGO       ${songLogo === 'fisso' ? (logoAuto ? 'FISSO' : 'FISSO (spento con K)') : songLogo && logoAuto ? 'ogni ' + Math.round(logoEvery/1000) + ' s, prossimo tra ' + sec(nextLogoAt - now) : 'OFF'}${logoBusy ? ' · in scena' : ''} · animazione ${logoAnim}${logoUltima ? ' (ultima: ' + logoUltima + ')' : ''}`);
   L.push(`SCHERMO    ${innerWidth}×${innerHeight} (dpr ${devicePixelRatio}) · shader a ${fw}×${fh} (qualità ${Math.round(qual*100)}%) · ${fps.toFixed(0)} fps`);
   $('debug').textContent = L.join('\n');
 }

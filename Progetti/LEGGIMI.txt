@@ -156,6 +156,9 @@ scritte_ogni: 30                      ogni quanti secondi compare una scritta
 
 logo: si                              il logo Pink Froid compare ogni tanto durante il brano (si/no)
 logo_ogni: 50                         ogni quanti secondi
+logo_animazione: varia                ogni volta il logo entra ed esce in un modo diverso (spirale, caduta,
+                                      moneta, accensione/spegnimento TV, ...). Normale: spirale
+                                      (entra a spirale ed esplode). Esempio: Progetti/Solo shader logo variato
 logo: fisso                           il logo resta SEMPRE al centro, in primo piano sopra gli sfondi
                                       (si spegne e riaccende col tasto K). Esempio: Progetti/Logo fisso
 

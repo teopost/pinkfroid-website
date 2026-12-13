@@ -1,0 +1,4 @@
+# SOLO SHADER LOGO VARIATO: come Solo shader, ma il logo ogni volta entra ed esce in un modo diverso.
+# Il logo iniziale e' la schermata prima di partire; dopo l'ultimo sfondo si riparte dal primo.
+nome: Solo shader logo variato
+fine: nessuno
